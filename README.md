@@ -28,3 +28,24 @@ Copy `.env.example` to `.env.local` if you want to enable real-time Google Route
 ```bash
 cp .env.example .env.local
 ```
+
+## Running with Docker
+
+Build and run the multi-stage standalone production image:
+
+```bash
+docker build -t first-chair-ski-app .
+docker run --rm -p 3000:3000 first-chair-ski-app
+```
+
+Or pass an optional `GOOGLE_MAPS_API_KEY` at runtime:
+
+```bash
+docker run --rm -p 3000:3000 -e GOOGLE_MAPS_API_KEY=your_key_here first-chair-ski-app
+```
+
+Or use Docker Compose:
+
+```bash
+docker compose up --build
+```

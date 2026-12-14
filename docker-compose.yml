@@ -1,0 +1,13 @@
+services:
+  first-chair:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: first-chair-ski-app:latest
+    container_name: first-chair-ski-app
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
+    restart: unless-stopped
