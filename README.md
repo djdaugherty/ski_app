@@ -31,20 +31,20 @@ cp .env.example .env.local
 
 ## Running with Docker
 
-Build and run the multi-stage standalone production image:
+Build and run the multi-stage standalone production image (defaults to port `3080`):
 
 ```bash
 docker build -t first-chair-ski-app .
-docker run --rm -p 3000:3000 first-chair-ski-app
+docker run --rm -p 3080:3080 first-chair-ski-app
 ```
 
 Or pass an optional `GOOGLE_MAPS_API_KEY` at runtime:
 
 ```bash
-docker run --rm -p 3000:3000 -e GOOGLE_MAPS_API_KEY=your_key_here first-chair-ski-app
+docker run --rm -p 3080:3080 -e GOOGLE_MAPS_API_KEY=your_key_here first-chair-ski-app
 ```
 
-Or use Docker Compose:
+Or use Docker Compose (accessible on port `3080`, or override with `PORT=8080 docker compose up --build`):
 
 ```bash
 docker compose up --build

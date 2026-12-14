@@ -6,8 +6,9 @@ services:
     image: first-chair-ski-app:latest
     container_name: first-chair-ski-app
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-3080}:${PORT:-3080}"
     environment:
       - NODE_ENV=production
+      - PORT=${PORT:-3080}
       - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
     restart: unless-stopped
