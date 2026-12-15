@@ -8,6 +8,7 @@ import {
   Map as MapIcon,
   Mountain,
   Navigation,
+  Ticket,
 } from "lucide-react";
 import { formatDuration } from "@/lib/scoring";
 import { OriginLocation, ResortEvaluation } from "@/types/ski";
@@ -17,6 +18,7 @@ interface ResortInspectorProps {
   selected: ResortEvaluation | null;
   allEvaluations: ResortEvaluation[];
   origin: OriginLocation;
+  isWeekend: boolean;
   onSelectResort: (id: string) => void;
 }
 
@@ -24,6 +26,7 @@ export default function ResortInspector({
   selected,
   allEvaluations,
   origin,
+  isWeekend,
   onSelectResort,
 }: ResortInspectorProps) {
   const [activeTab, setActiveTab] = useState<"details" | "map">("details");
@@ -164,6 +167,27 @@ export default function ResortInspector({
                     : "Warm / High Snow Line"}
                 </span>
               </div>
+            </div>
+
+            {/* Estimated Lift Ticket Pricing */}
+            <div className="ticket-panel" aria-label="Estimated lift ticket pricing">
+              <div className="ticket-price-row">
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <Ticket size={15} style={{ color: "var(--accent-cobalt)" }} />
+                  <span className="ticket-price-main">
+                    ${isWeekend ? resort.weekendTicketUsd : resort.weekdayTicketUsd}
+                  </span>
+                  <span style={{ fontSize: 12, color: "var(--ink-secondary)", fontWeight: 600 }}>
+                    est. {isWeekend ? "weekend" : "weekday"} adult
+                  </span>
+                </div>
+                <span className="ticket-price-alt">
+                  {isWeekend
+                    ? `Weekday ~$${resort.weekdayTicketUsd}`
+                    : `Weekend ~$${resort.weekendTicketUsd}`}
+                </span>
+              </div>
+              <p className="ticket-note">{resort.ticketNote}</p>
             </div>
 
             {/* Snow Quality Breakdown */}

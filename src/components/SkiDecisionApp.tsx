@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -9,10 +16,13 @@ import {
   Columns3,
   Crosshair,
   MapPin,
+  Moon,
   MountainSnow,
   RefreshCw,
   Search,
   SlidersHorizontal,
+  Sun,
+  Ticket,
 } from "lucide-react";
 import { ORIGIN_PRESETS } from "@/data/resorts";
 import { evaluateResorts, formatDuration } from "@/lib/scoring";
@@ -27,6 +37,21 @@ import {
 import CompareModal from "./CompareModal";
 import ResortCard from "./ResortCard";
 import ResortInspector from "./ResortInspector";
+
+const themeListeners = new Set<() => void>();
+function subscribeTheme(callback: () => void) {
+  themeListeners.add(callback);
+  return () => {
+    themeListeners.delete(callback);
+  };
+}
+function getClientTheme(): "light" | "dark" {
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+function getServerTheme(): "light" | "dark" {
+  return "light";
+}
 
 interface SkiDecisionAppProps {
   initialData: ResortsApiResponse;
@@ -67,6 +92,23 @@ function trafficModeBadge(mode: ResortsApiResponse["trafficMode"]): string {
 }
 
 export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getClientTheme,
+    getServerTheme
+  );
+
+  const handleToggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("first-chair-theme", next);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+    themeListeners.forEach((cb) => cb());
+  };
+
   const [data, setData] = useState<ResortsApiResponse>(initialData);
   const [origin, setOrigin] = useState<OriginLocation>(initialData.origin);
   const [day, setDay] = useState<DayOption>(initialData.day);
@@ -82,6 +124,7 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
   const [passFilter, setPassFilter] = useState<"All" | PassType>("All");
   const [regionFilter, setRegionFilter] = useState<string>("All");
   const [maxDriveHours, setMaxDriveHours] = useState<number>(8);
+  const [maxTicketUsd, setMaxTicketUsd] = useState<number>(0);
 
   const [isLoading, setIsLoading] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -255,9 +298,15 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
       if (maxDriveHours < 8 && item.traffic.estimatedMinutes > maxDriveHours * 60) {
         return false;
       }
+      if (maxTicketUsd > 0) {
+        const ticketPrice = data.isWeekend
+          ? item.resort.weekendTicketUsd
+          : item.resort.weekdayTicketUsd;
+        if (ticketPrice > maxTicketUsd) return false;
+      }
       return true;
     });
-  }, [allEvaluations, passFilter, regionFilter, maxDriveHours]);
+  }, [allEvaluations, passFilter, regionFilter, maxDriveHours, maxTicketUsd, data.isWeekend]);
 
   const topPick = filteredEvaluations[0] ?? allEvaluations[0] ?? null;
 
@@ -301,6 +350,12 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
   const weatherPct = Math.round((weights.weather / weightSum) * 100);
   const trafficPct = Math.max(0, 100 - snowPct - weatherPct);
 
+  const topPickTicketUsd = topPick
+    ? data.isWeekend
+      ? topPick.resort.weekendTicketUsd
+      : topPick.resort.weekdayTicketUsd
+    : null;
+
   return (
     <div className="page-shell">
       {/* Top Navigation */}
@@ -311,7 +366,12 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
               <MountainSnow size={19} />
             </div>
             <div>
-              <div className="brand-title">First Chair</div>
+              <div className="brand-title-row">
+                <div className="brand-title">First Chair</div>
+                <span className="version-badge" id="app-version-badge">
+                  v{data.version}
+                </span>
+              </div>
               <div className="brand-sub">Lake Tahoe &amp; California Ski Decision Engine</div>
             </div>
           </div>
@@ -320,6 +380,17 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
             <span className="data-source-tag">
               {trafficModeBadge(data.trafficMode)}
             </span>
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              className="theme-toggle-btn"
+              onClick={handleToggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+              {theme === "dark" ? "Light" : "Dark"}
+            </button>
             <button
               type="button"
               id="refresh-telemetry-btn"
@@ -345,9 +416,9 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
               Pick the right mountain before you hit the highway.
             </h1>
             <p className="hero-subtitle">
-              Real elevation-adjusted snowfall, summit wind-hold risk, and California
-              mountain pass traffic ranked dynamically for your departure time and
-              priorities.
+              Real elevation-adjusted snowfall, summit wind-hold risk, lift ticket
+              costs, and California mountain pass traffic ranked dynamically for your
+              departure time and priorities.
             </p>
           </div>
 
@@ -360,7 +431,8 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
                   </div>
                   <h2 className="verdict-resort-name">{topPick.resort.name}</h2>
                   <div className="verdict-meta">
-                    {topPick.resort.passDetail} · {topPick.resort.highwayCorridor}
+                    {topPick.resort.passDetail} · Est. ${topPickTicketUsd}/day ·{" "}
+                    {topPick.resort.highwayCorridor}
                   </div>
                 </div>
                 <div className="verdict-score-box">
@@ -688,7 +760,24 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
                 </select>
               </div>
 
-              <div className="control-group" style={{ flex: "1 1 160px" }}>
+              <div className="control-group" style={{ flex: "1 1 135px" }}>
+                <label htmlFor="ticket-filter-select" className="control-label">
+                  <Ticket size={12} /> Max Ticket
+                </label>
+                <select
+                  id="ticket-filter-select"
+                  className="select-input"
+                  value={maxTicketUsd}
+                  onChange={(e) => setMaxTicketUsd(Number(e.target.value))}
+                >
+                  <option value={0}>Any Price</option>
+                  <option value={150}>≤ $150 / day</option>
+                  <option value={200}>≤ $200 / day</option>
+                  <option value={250}>≤ $250 / day</option>
+                </select>
+              </div>
+
+              <div className="control-group" style={{ flex: "1 1 150px" }}>
                 <div className="slider-label-row">
                   <label htmlFor="max-drive-slider" className="control-label">
                     Max Drive
@@ -743,7 +832,8 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
             {filteredEvaluations.length === 0 ? (
               <div className="empty-state">
                 <p style={{ margin: "0 0 12px", fontWeight: 600 }}>
-                  No resorts match your current pass, region, and drive-time filters.
+                  No resorts match your current pass, region, ticket price, and
+                  drive-time filters.
                 </p>
                 <button
                   type="button"
@@ -752,6 +842,7 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
                     setPassFilter("All");
                     setRegionFilter("All");
                     setMaxDriveHours(8);
+                    setMaxTicketUsd(0);
                   }}
                 >
                   Reset Filters
@@ -764,6 +855,7 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
                     key={evaluation.resort.id}
                     evaluation={evaluation}
                     rank={idx + 1}
+                    isWeekend={data.isWeekend}
                     isSelected={evaluation.resort.id === activeSelectedId}
                     isCompared={compareIds.includes(evaluation.resort.id)}
                     onSelect={() => setSelectedResortId(evaluation.resort.id)}
@@ -778,6 +870,7 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
             selected={selectedEvaluation}
             allEvaluations={filteredEvaluations}
             origin={origin}
+            isWeekend={data.isWeekend}
             onSelectResort={(id) => setSelectedResortId(id)}
           />
         </section>
@@ -786,8 +879,10 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
       <footer className="site-footer">
         <div className="site-footer-inner">
           <span>
-            First Chair · Live summit telemetry from Open-Meteo · Drive baseline from
-            OSRM with Sierra corridor &amp; chain-control modeling.
+            First Chair <strong className="mono">v{data.version}</strong> · Live summit
+            telemetry from Open-Meteo · Drive baseline from OSRM with Sierra corridor
+            &amp; chain-control modeling · Lift ticket prices are estimated adult 1-day
+            rates.
           </span>
           <span>
             Optional live traffic: set <code>GOOGLE_MAPS_API_KEY</code> in{" "}
@@ -800,6 +895,7 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
       {showCompareModal && (
         <CompareModal
           resorts={comparedEvaluations}
+          isWeekend={data.isWeekend}
           onClose={() => setShowCompareModal(false)}
           onRemove={(id) => {
             const next = compareIds.filter((c) => c !== id);

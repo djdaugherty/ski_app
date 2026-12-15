@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CALIFORNIA_RESORTS, ORIGIN_PRESETS } from "@/data/resorts";
 import { fetchAllResortTraffic } from "@/lib/traffic";
+import { APP_VERSION } from "@/lib/version";
 import { fetchAllResortWeather } from "@/lib/weather";
 import { DayOption, DepartureWindow, ResortsApiResponse } from "@/types/ski";
 
@@ -41,8 +42,10 @@ export async function GET(request: NextRequest) {
   );
 
   const payload: ResortsApiResponse = {
+    version: APP_VERSION,
     generatedAt: new Date().toISOString(),
     targetDateLabel,
+    isWeekend,
     origin: {
       label,
       lat,

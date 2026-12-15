@@ -6,6 +6,7 @@ import {
   Check,
   CloudSnow,
   Plus,
+  Ticket,
   Wind,
 } from "lucide-react";
 import { formatDuration } from "@/lib/scoring";
@@ -14,6 +15,7 @@ import { ResortEvaluation } from "@/types/ski";
 interface ResortCardProps {
   evaluation: ResortEvaluation;
   rank: number;
+  isWeekend: boolean;
   isSelected: boolean;
   isCompared: boolean;
   onSelect: () => void;
@@ -50,12 +52,14 @@ function verdictTagClass(tag: string): string {
 export default function ResortCard({
   evaluation,
   rank,
+  isWeekend,
   isSelected,
   isCompared,
   onSelect,
   onToggleCompare,
 }: ResortCardProps) {
   const { resort, weather, traffic, scores, verdictTag } = evaluation;
+  const ticketUsd = isWeekend ? resort.weekendTicketUsd : resort.weekdayTicketUsd;
 
   return (
     <article
@@ -84,6 +88,12 @@ export default function ResortCard({
                 {verdictTag}
               </span>
               <span className="tag tag-neutral">{resort.pass}</span>
+              <span
+                className="tag tag-neutral mono"
+                title={`Estimated adult 1-day ${isWeekend ? "weekend" : "weekday"} lift ticket`}
+              >
+                <Ticket size={11} />${ticketUsd}
+              </span>
             </div>
             <div className="resort-submeta">
               <span>{resort.region}</span>

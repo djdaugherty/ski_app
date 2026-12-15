@@ -1,6 +1,7 @@
 import SkiDecisionApp from "@/components/SkiDecisionApp";
 import { CALIFORNIA_RESORTS, ORIGIN_PRESETS } from "@/data/resorts";
 import { fetchAllResortTraffic } from "@/lib/traffic";
+import { APP_VERSION } from "@/lib/version";
 import { fetchAllResortWeather } from "@/lib/weather";
 import { ResortsApiResponse } from "@/types/ski";
 
@@ -23,8 +24,10 @@ export default async function HomePage() {
   );
 
   const initialData: ResortsApiResponse = {
+    version: APP_VERSION,
     generatedAt: new Date().toISOString(),
     targetDateLabel,
+    isWeekend,
     origin: defaultOrigin,
     day,
     departure,

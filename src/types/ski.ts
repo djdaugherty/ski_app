@@ -47,6 +47,9 @@ export interface SkiResort {
   runs: number;
   pass: PassType;
   passDetail: string;
+  weekdayTicketUsd: number;
+  weekendTicketUsd: number;
+  ticketNote: string;
   highwayCorridor: string;
   passElevationFt: number;
   bottleneckFactor: number; // 1.0 = smooth, up to 1.55 = notorious choke point
@@ -133,8 +136,10 @@ export interface ResortEvaluation {
 }
 
 export interface ResortsApiResponse {
+  version: string;
   generatedAt: string;
   targetDateLabel: string;
+  isWeekend: boolean;
   origin: OriginLocation;
   day: DayOption;
   departure: DepartureWindow;

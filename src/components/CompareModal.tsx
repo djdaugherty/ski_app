@@ -6,12 +6,14 @@ import { ResortEvaluation } from "@/types/ski";
 
 interface CompareModalProps {
   resorts: ResortEvaluation[];
+  isWeekend: boolean;
   onClose: () => void;
   onRemove: (id: string) => void;
 }
 
 export default function CompareModal({
   resorts,
+  isWeekend,
   onClose,
   onRemove,
 }: CompareModalProps) {
@@ -25,6 +27,11 @@ export default function CompareModal({
   const minDrive = Math.min(...resorts.map((r) => r.traffic.estimatedMinutes));
   const minGust = Math.min(...resorts.map((r) => r.weather.gustMph));
   const maxVert = Math.max(...resorts.map((r) => r.resort.verticalFt));
+  const minTicket = Math.min(
+    ...resorts.map((r) =>
+      isWeekend ? r.resort.weekendTicketUsd : r.resort.weekdayTicketUsd
+    )
+  );
 
   return (
     <div
@@ -105,6 +112,22 @@ export default function CompareModal({
                     {item.scores.total} / 100
                   </td>
                 ))}
+              </tr>
+              <tr>
+                <th>Est. Lift Ticket ({isWeekend ? "Wknd" : "Wkdy"})</th>
+                {resorts.map((item) => {
+                  const price = isWeekend
+                    ? item.resort.weekendTicketUsd
+                    : item.resort.weekdayTicketUsd;
+                  return (
+                    <td
+                      key={item.resort.id}
+                      className={`mono ${price === minTicket ? "compare-winner" : ""}`}
+                    >
+                      ${price} / day
+                    </td>
+                  );
+                })}
               </tr>
               <tr>
                 <th>Snow Quality Score</th>

@@ -177,8 +177,8 @@ export default function SierraMap({
         >
           <defs>
             <linearGradient id="oceanGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#dfeaf3" />
-              <stop offset="100%" stopColor="#e8f1f8" />
+              <stop offset="0%" stopColor="var(--map-ocean-1)" />
+              <stop offset="100%" stopColor="var(--map-ocean-2)" />
             </linearGradient>
           </defs>
 
@@ -187,8 +187,8 @@ export default function SierraMap({
           {/* California landmass */}
           <path
             d={toPath(CA_OUTLINE, true)}
-            fill="#f7f9fb"
-            stroke="#c1d0de"
+            fill="var(--map-land)"
+            stroke="var(--map-border)"
             strokeWidth={zoomMode === "tahoe" ? 1.8 : 1.5}
           />
 
@@ -196,7 +196,7 @@ export default function SierraMap({
           <path
             d={toPath(SIERRA_CREST, false)}
             fill="none"
-            stroke="#cdd9e5"
+            stroke="var(--map-crest)"
             strokeWidth="2.5"
             strokeDasharray="4 4"
             strokeLinecap="round"
@@ -205,8 +205,8 @@ export default function SierraMap({
           {/* Lake Tahoe Water Body */}
           <path
             d={toPath(LAKE_TAHOE_POLY, true)}
-            fill="#6aa6d8"
-            stroke="#2f74b2"
+            fill="var(--map-lake)"
+            stroke="var(--map-lake-stroke)"
             strokeWidth="1.2"
           />
 
@@ -232,10 +232,10 @@ export default function SierraMap({
               y1={originY}
               x2={selX}
               y2={selY}
-              stroke="#0d5da6"
+              stroke="var(--accent-cobalt)"
               strokeWidth="2"
               strokeDasharray="5 4"
-              opacity="0.72"
+              opacity="0.78"
             />
           )}
 
@@ -246,7 +246,7 @@ export default function SierraMap({
                 cx={originX}
                 cy={originY}
                 r="7"
-                fill="#0e1c2b"
+                fill="var(--map-origin)"
                 stroke="#ffffff"
                 strokeWidth="2.2"
               />
@@ -256,7 +256,7 @@ export default function SierraMap({
                 textAnchor="middle"
                 fontSize="10"
                 fontWeight="700"
-                fill="#0e1c2b"
+                fill="var(--map-label)"
               >
                 You
               </text>
@@ -307,7 +307,7 @@ export default function SierraMap({
                     cy={y}
                     r="16"
                     fill={fill}
-                    opacity="0.18"
+                    opacity="0.22"
                   />
                 )}
                 <circle
@@ -336,8 +336,8 @@ export default function SierraMap({
                     textAnchor={labelPos.anchor}
                     fontSize="10.5"
                     fontWeight={isSelected ? "800" : "600"}
-                    fill="#0f1d2c"
-                    stroke="#f7f9fb"
+                    fill="var(--map-label)"
+                    stroke="var(--map-label-halo)"
                     strokeWidth="3"
                     paintOrder="stroke"
                   >
