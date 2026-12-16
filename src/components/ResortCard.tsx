@@ -5,12 +5,14 @@ import {
   Car,
   Check,
   CloudSnow,
+  Map,
   Plus,
   Ticket,
   Wind,
 } from "lucide-react";
 import { formatDuration } from "@/lib/scoring";
 import { ResortEvaluation } from "@/types/ski";
+import RunDifficultyIcon from "./RunDifficultyIcon";
 
 interface ResortCardProps {
   evaluation: ResortEvaluation;
@@ -20,6 +22,7 @@ interface ResortCardProps {
   isCompared: boolean;
   onSelect: () => void;
   onToggleCompare: () => void;
+  onOpenTrailMap: () => void;
 }
 
 function scoreTierClass(score: number): string {
@@ -57,9 +60,11 @@ export default function ResortCard({
   isCompared,
   onSelect,
   onToggleCompare,
+  onOpenTrailMap,
 }: ResortCardProps) {
   const { resort, weather, traffic, scores, verdictTag } = evaluation;
   const ticketUsd = isWeekend ? resort.weekendTicketUsd : resort.weekdayTicketUsd;
+  const { runBreakdown } = resort;
 
   return (
     <article
@@ -246,6 +251,50 @@ export default function ResortCard({
             />
           </div>
         </div>
+      </div>
+
+      {/* Run Difficulty Breakdown & Trail Map Quick Trigger */}
+      <div className="run-mix-strip">
+        <div className="run-mix-counts" aria-label={`Run breakdown across ${resort.runs} trails`}>
+          <span className="mono" style={{ fontWeight: 700, color: "var(--ink-secondary)" }}>
+            {resort.runs} runs
+          </span>
+          <span className="run-count-chip" title="Beginner (Green Circle) runs">
+            <RunDifficultyIcon difficulty="beginner" size={10} />
+            {runBreakdown.beginner}
+            <span className="run-count-label">Grn</span>
+          </span>
+          <span className="run-count-chip" title="Intermediate (Blue Square) runs">
+            <RunDifficultyIcon difficulty="intermediate" size={10} />
+            {runBreakdown.intermediate}
+            <span className="run-count-label">Blu</span>
+          </span>
+          <span className="run-count-chip" title="Advanced (Black Diamond) runs">
+            <RunDifficultyIcon difficulty="advanced" size={10} />
+            {runBreakdown.advanced}
+            <span className="run-count-label">Blk</span>
+          </span>
+          {runBreakdown.expert > 0 && (
+            <span className="run-count-chip" title="Expert (Double Black Diamond) runs">
+              <RunDifficultyIcon difficulty="expert" size={10} />
+              {runBreakdown.expert}
+              <span className="run-count-label">Dbl</span>
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          id={`trail-map-btn-${resort.id}`}
+          className="compare-toggle"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenTrailMap();
+          }}
+        >
+          <Map size={12} />
+          Trail Map
+        </button>
       </div>
     </article>
   );

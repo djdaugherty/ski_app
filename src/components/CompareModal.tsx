@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { formatDuration } from "@/lib/scoring";
 import { ResortEvaluation } from "@/types/ski";
+import RunDifficultyIcon from "./RunDifficultyIcon";
 
 interface CompareModalProps {
   resorts: ResortEvaluation[];
@@ -27,6 +28,7 @@ export default function CompareModal({
   const minDrive = Math.min(...resorts.map((r) => r.traffic.estimatedMinutes));
   const minGust = Math.min(...resorts.map((r) => r.weather.gustMph));
   const maxVert = Math.max(...resorts.map((r) => r.resort.verticalFt));
+  const maxRuns = Math.max(...resorts.map((r) => r.resort.runs));
   const minTicket = Math.min(
     ...resorts.map((r) =>
       isWeekend ? r.resort.weekendTicketUsd : r.resort.weekdayTicketUsd
@@ -231,6 +233,41 @@ export default function CompareModal({
                 {resorts.map((item) => (
                   <td key={item.resort.id}>{item.resort.highwayCorridor}</td>
                 ))}
+              </tr>
+              <tr>
+                <th>Total Runs</th>
+                {resorts.map((item) => (
+                  <td
+                    key={item.resort.id}
+                    className={`mono ${item.resort.runs === maxRuns ? "compare-winner" : ""}`}
+                  >
+                    {item.resort.runs} runs ({item.resort.lifts} lifts)
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th>Run Breakdown</th>
+                {resorts.map((item) => {
+                  const rb = item.resort.runBreakdown;
+                  return (
+                    <td key={item.resort.id}>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        <span className="run-count-chip">
+                          <RunDifficultyIcon difficulty="beginner" size={9} /> {rb.beginner}
+                        </span>
+                        <span className="run-count-chip">
+                          <RunDifficultyIcon difficulty="intermediate" size={9} /> {rb.intermediate}
+                        </span>
+                        <span className="run-count-chip">
+                          <RunDifficultyIcon difficulty="advanced" size={9} /> {rb.advanced}
+                        </span>
+                        <span className="run-count-chip">
+                          <RunDifficultyIcon difficulty="expert" size={9} /> {rb.expert}
+                        </span>
+                      </div>
+                    </td>
+                  );
+                })}
               </tr>
               <tr>
                 <th>Elevation &amp; Vertical</th>

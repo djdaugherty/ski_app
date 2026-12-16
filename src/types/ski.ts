@@ -32,6 +32,28 @@ export interface OriginLocation {
   isPreset?: boolean;
 }
 
+export type RunDifficulty = "beginner" | "intermediate" | "advanced" | "expert";
+
+export interface RunBreakdown {
+  beginner: number;
+  intermediate: number;
+  advanced: number;
+  expert: number;
+}
+
+export interface SignatureRun {
+  name: string;
+  difficulty: RunDifficulty;
+}
+
+export interface TrailMapZone {
+  name: string;
+  elevationFt: number;
+  xPct: number;
+  yPct: number;
+  signatureRuns: SignatureRun[];
+}
+
 export interface SkiResort {
   id: string;
   name: string;
@@ -45,6 +67,9 @@ export interface SkiResort {
   skiableAcres: number;
   lifts: number;
   runs: number;
+  runBreakdown: RunBreakdown;
+  trailMapUrl: string;
+  zones: TrailMapZone[];
   pass: PassType;
   passDetail: string;
   weekdayTicketUsd: number;

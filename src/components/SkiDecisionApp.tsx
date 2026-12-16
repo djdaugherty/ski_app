@@ -37,6 +37,7 @@ import {
 import CompareModal from "./CompareModal";
 import ResortCard from "./ResortCard";
 import ResortInspector from "./ResortInspector";
+import TrailMapModal from "./TrailMapModal";
 
 const themeListeners = new Set<() => void>();
 function subscribeTheme(callback: () => void) {
@@ -136,10 +137,11 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
   const [showDropdown, setShowDropdown] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
 
-  // Selection & Comparison
+  // Selection, Comparison & Trail Map Modal
   const [selectedResortId, setSelectedResortId] = useState<string>("");
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
+  const [trailMapResortId, setTrailMapResortId] = useState<string | null>(null);
 
   const fetchResorts = useCallback(
     async (
@@ -860,6 +862,7 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
                     isCompared={compareIds.includes(evaluation.resort.id)}
                     onSelect={() => setSelectedResortId(evaluation.resort.id)}
                     onToggleCompare={() => toggleCompare(evaluation.resort.id)}
+                    onOpenTrailMap={() => setTrailMapResortId(evaluation.resort.id)}
                   />
                 ))}
               </div>
@@ -872,6 +875,7 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
             origin={origin}
             isWeekend={data.isWeekend}
             onSelectResort={(id) => setSelectedResortId(id)}
+            onOpenTrailMap={(id) => setTrailMapResortId(id)}
           />
         </section>
       </main>
@@ -904,6 +908,16 @@ export default function SkiDecisionApp({ initialData }: SkiDecisionAppProps) {
           }}
         />
       )}
+
+      {trailMapResortId && (() => {
+        const target = allEvaluations.find((e) => e.resort.id === trailMapResortId)?.resort;
+        return target ? (
+          <TrailMapModal
+            resort={target}
+            onClose={() => setTrailMapResortId(null)}
+          />
+        ) : null;
+      })()}
     </div>
   );
 }

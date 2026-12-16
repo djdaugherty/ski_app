@@ -6,13 +6,16 @@ import {
   ExternalLink,
   Info,
   Map as MapIcon,
+  Maximize2,
   Mountain,
   Navigation,
   Ticket,
 } from "lucide-react";
 import { formatDuration } from "@/lib/scoring";
 import { OriginLocation, ResortEvaluation } from "@/types/ski";
+import RunDifficultyIcon from "./RunDifficultyIcon";
 import SierraMap from "./SierraMap";
+import TrailMapGraphic from "./TrailMapGraphic";
 
 interface ResortInspectorProps {
   selected: ResortEvaluation | null;
@@ -20,6 +23,7 @@ interface ResortInspectorProps {
   origin: OriginLocation;
   isWeekend: boolean;
   onSelectResort: (id: string) => void;
+  onOpenTrailMap: (id: string) => void;
 }
 
 export default function ResortInspector({
@@ -28,6 +32,7 @@ export default function ResortInspector({
   origin,
   isWeekend,
   onSelectResort,
+  onOpenTrailMap,
 }: ResortInspectorProps) {
   const [activeTab, setActiveTab] = useState<"details" | "map">("details");
 
@@ -44,6 +49,14 @@ export default function ResortInspector({
   }
 
   const { resort, weather, traffic, scores } = selected;
+  const { runBreakdown } = resort;
+  const runTotal = Math.max(
+    1,
+    runBreakdown.beginner +
+      runBreakdown.intermediate +
+      runBreakdown.advanced +
+      runBreakdown.expert
+  );
   const maxDailySnow = Math.max(
     4,
     ...weather.daily.map((d) => d.snowfallIn)
@@ -188,6 +201,89 @@ export default function ResortInspector({
                 </span>
               </div>
               <p className="ticket-note">{resort.ticketNote}</p>
+            </div>
+
+            {/* Terrain Run Breakdown & Trail Map */}
+            <div className="section-heading">
+              <span>Trail Map &amp; Run Breakdown</span>
+              <span className="mono" style={{ color: "var(--ink-primary)" }}>
+                {resort.runs} runs
+              </span>
+            </div>
+            <div className="terrain-panel" aria-label="Run difficulty breakdown and trail map">
+              <div className="terrain-bar">
+                <div
+                  className="terrain-seg terrain-seg-green"
+                  style={{ width: `${(runBreakdown.beginner / runTotal) * 100}%` }}
+                />
+                <div
+                  className="terrain-seg terrain-seg-blue"
+                  style={{ width: `${(runBreakdown.intermediate / runTotal) * 100}%` }}
+                />
+                <div
+                  className="terrain-seg terrain-seg-black"
+                  style={{ width: `${(runBreakdown.advanced / runTotal) * 100}%` }}
+                />
+                <div
+                  className="terrain-seg terrain-seg-expert"
+                  style={{ width: `${(runBreakdown.expert / runTotal) * 100}%` }}
+                />
+              </div>
+
+              <div className="terrain-grid">
+                {(
+                  [
+                    { key: "beginner", label: "Beginner", count: runBreakdown.beginner },
+                    { key: "intermediate", label: "Interm.", count: runBreakdown.intermediate },
+                    { key: "advanced", label: "Advanced", count: runBreakdown.advanced },
+                    { key: "expert", label: "Expert", count: runBreakdown.expert },
+                  ] as const
+                ).map((item) => (
+                  <div key={item.key} className="terrain-tile">
+                    <span className="terrain-tile-head">
+                      <RunDifficultyIcon difficulty={item.key} size={9} />
+                      {item.label}
+                    </span>
+                    <span className="terrain-tile-count">{item.count}</span>
+                    <span className="terrain-tile-pct">
+                      {Math.round((item.count / runTotal) * 100)}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                id="inspector-trail-map-preview"
+                className="trail-map-preview-btn"
+                onClick={() => onOpenTrailMap(resort.id)}
+                title={`Open interactive trail map for ${resort.name}`}
+              >
+                <TrailMapGraphic resort={resort} compact />
+              </button>
+
+              <div className="trail-map-btn-row">
+                <button
+                  type="button"
+                  id="inspector-open-trail-map-btn"
+                  className="action-link-btn primary"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => onOpenTrailMap(resort.id)}
+                >
+                  <Maximize2 size={13} />
+                  Interactive Trail Map
+                </button>
+                <a
+                  href={resort.trailMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="action-link-btn"
+                >
+                  <MapIcon size={13} />
+                  Official Map
+                  <ExternalLink size={11} />
+                </a>
+              </div>
             </div>
 
             {/* Snow Quality Breakdown */}
